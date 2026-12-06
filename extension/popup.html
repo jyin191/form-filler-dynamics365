@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Form Filler for Dynamics 365</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="heading-row">
+      <div class="brand"><img src="icons/icon32.png" width="24" height="24" alt=""><div><h1>Form Filler <span id="app-version" class="version"></span></h1><span class="badge">FOR DYNAMICS 365</span></div></div>
+      <button id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings-drawer" title="Settings">Settings</button>
+    </div>
+    <div class="form-context">
+      <strong id="form-details">Looking for a form...</strong>
+      <div class="identity-row">
+        <small id="executing-user"></small>
+        <button id="change-identity" class="text-button" type="button" aria-haspopup="dialog">Change</button>
+        <button id="stop-identity" class="text-button" type="button" hidden>Stop</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="status">
+      <span id="status-message" role="status" aria-live="polite">Looking for a Dynamics form...</span>
+      <button id="view-results" class="info-button" type="button" aria-label="View field results" aria-controls="results-pane" title="View field results" hidden>i</button>
+    </div>
+    <div class="pane-tabs" role="tablist" aria-label="Tool views">
+      <button id="settings-tab" type="button" role="tab" aria-selected="true" aria-controls="settings-pane">Fill</button>
+      <button id="results-tab" type="button" role="tab" aria-selected="false" aria-controls="results-pane" tabindex="-1">Fields &amp; results</button>
+    </div>
+    <section id="settings-pane" role="tabpanel" aria-labelledby="settings-tab">
+      <section class="card persona" aria-label="Sample persona">
+        <div class="heading-row"><h2>Persona</h2><button id="refresh-persona" type="button" disabled title="Generate a new preview without changing form values">New persona</button></div>
+        <strong id="persona-name">Preparing persona...</strong>
+        <small id="persona-region"></small>
+        <details>
+          <summary>Details</summary>
+          <p id="persona-details"></p>
+        </details>
+        <div class="persona-tools">
+          <button id="copy-persona" type="button" disabled title="Copy labeled text for Smart Paste">Copy</button>
+          <details>
+            <summary>Files</summary>
+            <div class="actions">
+              <button id="export-persona" type="button" disabled>Download JSON</button>
+              <button id="import-persona" type="button" disabled>Import JSON</button>
+              <input id="persona-file" type="file" accept=".json,application/json" hidden>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="fill-options-title">
+        <h2 id="fill-options-title">Fill</h2>
+        <label for="mode">Scope</label>
+        <select id="mode">
+          <option value="smart">Smart fill</option>
+          <option value="all">All safe fields</option>
+          <option value="required">Required only</option>
+          <option value="optional">Optional only</option>
+        </select>
+        <div class="fill-toggles">
+          <label class="check" title="When off, preserve all existing values, including Owner."><input id="overwrite" type="checkbox"><span>Replace values</span></label>
+          <label class="check" title="Use existing records for lookups. Owner uses the run-as user; application users are excluded."><input id="lookups" type="checkbox" checked><span>Fill lookups</span></label>
+          <label class="check" title="Save the form automatically after a clean fill. Skipped if any field has an error or a required field is empty."><input id="saveAfter" type="checkbox"><span>Fill &amp; Save</span></label>
+        </div>
+      </section>
+    </section>
+    <section id="results-pane" role="tabpanel" aria-labelledby="results-tab" hidden>
+      <p id="results-empty" class="empty-state">Preview fields to review and exclude them before filling.</p>
+      <section id="report" hidden aria-label="Field report">
+        <div id="summary"></div>
+        <details id="report-notices" hidden><summary id="notice-count">Notices</summary><ul id="warnings"></ul></details>
+        <div class="filter-chips" role="group" aria-label="Quick result filters">
+          <button type="button" data-result-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-result-filter="error" aria-pressed="false">Errors</button>
+          <button type="button" data-result-filter="required" aria-pressed="false">Required empty</button>
+          <button type="button" data-result-filter="skipped" aria-pressed="false">Skipped</button>
+        </div>
+        <div class="row">
+          <div>
+            <label for="result-filter">Show</label>
+            <select id="result-filter">
+              <option value="all">All fields</option>
+              <option value="error">Errors</option>
+              <option value="filled">Filled</option>
+              <option value="skipped">Skipped / excluded</option>
+              <option value="required">Required still empty</option>
+              <option value="eligible">Eligible (inspection)</option>
+            </select>
+          </div>
+          <div>
+            <label for="field-search">Search</label>
+            <input id="field-search" type="search" placeholder="Name, tab, or result">
+          </div>
+        </div>
+        <small id="result-count" role="status" aria-live="polite"></small>
+        <details class="help legend">
+          <summary>Icon legend &amp; Skip</summary>
+          <p class="hint">Result: &#10003; Filled &middot; &#215; Error &middot; &#8211; Skipped &middot; &#9671; Eligible &middot; ? Not filled<br>
+            Req't: * Required &middot; + Recommended &middot; &#9675; Optional</p>
+          <p class="hint">Click icons for details. Toggle &#215; to skip a field on the next fill; filled values are not undone. Skip applies across every tab.</p>
+        </details>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Skip</th><th scope="col">Field</th><th scope="col">Logical</th><th scope="col">Result</th><th scope="col">Req't</th></tr></thead>
+            <tbody id="fields"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+  <section class="action-bar" aria-label="Form actions">
+    <div class="actions"><button id="scan" type="button" disabled>Preview fields</button><button id="fill" class="primary" type="button" disabled>Fill form</button></div>
+    <small class="ai-note"><strong>Rule-based, no AI. Sample data only, no telemetry.</strong></small>
+  </section>
+  <dialog id="settings-drawer" aria-labelledby="drawer-title">
+    <div class="heading-row"><h2 id="drawer-title">Settings</h2><button id="close-settings" type="button" autofocus>Done</button></div>
+    <p id="settings-feedback" role="status" aria-live="polite" hidden></p>
+    <details class="help">
+      <summary>Help</summary>
+      <ul class="hint">
+        <li><b>Smart</b> fills required fields and common business data. System, auto-number and sensitive fields are always skipped.</li>
+        <li><b>New persona</b> only changes the preview. <b>Fill</b> applies it.</li>
+        <li>Use test records only. Nothing is saved unless Fill &amp; Save is on, and nothing is undone.</li>
+      </ul>
+    </details>
+    <label class="check"><input id="confirmFill" type="checkbox" checked><span>Confirm before filling</span></label>
+    <h3>Region &amp; language</h3>
+    <label for="locale">Country / region</label>
+    <select id="locale">
+      <option value="">Detect automatically</option>
+      <option value="en-US">United States</option><option value="en-CA">Canada (English)</option>
+      <option value="fr-CA">Canada (French)</option><option value="en-GB">United Kingdom</option>
+      <option value="en-AU">Australia</option><option value="fr-FR">France</option>
+      <option value="de-DE">Germany</option><option value="es-ES">Spain</option>
+      <option value="pt-BR">Brazil</option><option value="hi-IN">India</option><option value="ja-JP">Japan</option>
+    </select>
+    <label for="language">Sample text language</label>
+    <select id="language">
+      <option value="">Detect from Dynamics / browser</option>
+      <option value="en">English</option><option value="fr">French</option><option value="de">German</option>
+      <option value="es">Spanish</option><option value="pt">Portuguese</option><option value="ja">Japanese</option>
+      <option value="zh">Chinese (Simplified)</option><option value="hi">Hindi</option>
+    </select>
+    <section id="identity-settings" aria-labelledby="identity-title">
+      <h3 id="identity-title" tabindex="-1">Run-as user</h3>
+      <small id="impersonation-capability">Checking permission...</small>
+      <p id="lookup-identity" class="hint">Lookups use your account.</p>
+      <div id="impersonation-options">
+        <label for="user-search">Find a user by name</label>
+        <div class="actions"><input id="user-search" type="search" maxlength="100" placeholder="Name (optional)"><button id="load-users" type="button">Refresh</button></div>
+        <label for="lookup-user">Lookup read identity</label>
+        <select id="lookup-user"><option value="">Select a user</option></select>
+        <div class="actions"><button id="start-impersonation" type="button" disabled>Start impersonation</button><button id="stop-impersonation" type="button" disabled>Stop impersonating</button></div>
+      </div>
+      <details class="help">
+        <summary>About run-as</summary>
+        <ul class="hint">
+          <li>Needs the Act on Behalf of Another User privilege.</li>
+          <li>Affects lookup searches and Owner only. Saves and scripts still use your account.</li>
+          <li>Stays on until you click Stop.</li>
+        </ul>
+      </details>
+    </section>
+    <p class="hint"><a href="https://github.com/jyin191/form-filler-dynamics365" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+  </dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Fill this form?</h2><p id="confirm-text"></p>
+    <label class="check"><input id="confirm-skip" type="checkbox"><span>Don't ask again</span></label>
+    <div class="actions"><button id="confirm-cancel" type="button">Cancel</button><button id="confirm-fill" class="primary" type="button" autofocus>Fill</button></div>
+  </dialog>
+  <dialog id="reason-dialog" aria-labelledby="reason-title">
+    <h2 id="reason-title">Field details</h2><p id="reason-text"></p>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </dialog>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "dynamics-sample-data",
+  "version": "2.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check extension/engine.js && node --check extension/popup.js && node --check extension/target.js && node --check extension/persona.js && node --check extension/background.js"
+  }
+}
