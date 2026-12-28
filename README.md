@@ -58,3 +58,7 @@ npm test
 Runs the engine tests. Store listing text and images are in [store](./store).
 
 Not affiliated with or endorsed by Microsoft. Dynamics 365 is a trademark of Microsoft.
+
+## License
+
+MIT
