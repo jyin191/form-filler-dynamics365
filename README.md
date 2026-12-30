@@ -2,7 +2,7 @@
 
 > **One click, realistic test data.** Fill every tab of a Dynamics 365 / Power Apps model-driven form with names, phones, addresses and postal codes that fit your country and language — required fields, lookups and business-rule visibility respected. Rule-based, no AI, no telemetry, nothing leaves your browser.
 
-**Install:** [Chrome Web Store](https://chromewebstore.google.com/detail/form-filler-for-dynamics/gglfokaaikddadligpkkpfoeggpelmlj) · Microsoft Edge Add-ons (search "Form Filler for Dynamics 365"). Test environments only.
+**Install:** [Chrome Web Store](https://chromewebstore.google.com/detail/form-filler-for-dynamics/gglfokaaikddadligpkkpfoeggpelmlj) · [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/form-filler-for-dynamics-365/bebiljanfacjfdbhdgmjjlmpdknfancn). Test environments only.
 
 Fill Dynamics 365 / Power Apps model-driven forms with **realistic test data that fits your country and language**: names, phones, addresses, states and postal codes. It is rule-based, with no AI, no external service and no telemetry. A Manifest V3 extension for Edge and Chrome 116+, with no dependencies.
 
@@ -24,6 +24,12 @@ Fill Dynamics 365 / Power Apps model-driven forms with **realistic test data tha
 - **Preview fields** to review and skip individual fields before filling.
 
 ## Install
+
+**Easiest — install from your browser's store:**
+- [Chrome Web Store](https://chromewebstore.google.com/detail/form-filler-for-dynamics/gglfokaaikddadligpkkpfoeggpelmlj)
+- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/form-filler-for-dynamics-365/bebiljanfacjfdbhdgmjjlmpdknfancn)
+
+Or load it unpacked from source:
 
 1. Open `edge://extensions` or `chrome://extensions` and enable **Developer mode**.
 2. Choose **Load unpacked** and select the [extension](./extension) folder.
